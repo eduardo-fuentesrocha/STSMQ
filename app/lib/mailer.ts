@@ -302,7 +302,7 @@ export async function enviarNotificacionEstatusTrabajador({
 
       <h3 style="color: #333; margin-top: 0;">Actualización en el estatus de tu trámite</h3>
       <p style="color: #555; font-size: 14px; line-height: 1.5;">
-        Hola <strong>${nombreTrabajador}</strong>, te informamos que tu solicitud registrada en el Portal STSMQ ha sido revisada con el siguiente resultado:
+        Hola <strong>${nombreTrabajador}</strong>, te informamos que tu solicitud registrada en el Portal del Trabajador Sindicalizado ha sido revisada con el siguiente resultado:
       </p>
 
       <table style="width: 100%; border-collapse: collapse; margin: 20px 0;">
@@ -343,7 +343,7 @@ export async function enviarNotificacionEstatusTrabajador({
       </p>
 
       <div style="border-top: 1px solid #eee; margin-top: 24px; padding-top: 16px; text-align: center;">
-        <p style="font-size: 11px; color: #999; margin: 0;">Este es un mensaje automático generado por el Portal STSMQ, por favor no respondas a este correo.</p>
+        <p style="font-size: 11px; color: #999; margin: 0;">Este es un mensaje automático generado por el Portal del Trabajador Sindicalizado, por favor no respondas a este correo.</p>
       </div>
     </div>
   `

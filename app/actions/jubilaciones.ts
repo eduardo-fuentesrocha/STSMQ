@@ -5,6 +5,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { Pool } from 'pg'
 import { cookies } from 'next/headers'
 import { revalidatePath } from 'next/cache'
+import { enviarNotificacionAdmin } from '../lib/mailer'
 import { subirArchivoR2 } from '@/app/lib/r2'
 
 const globalForPrisma = globalThis as unknown as {
@@ -148,6 +149,13 @@ export async function guardarSolicitudJubilacion(formData: FormData) {
       subirSiExiste(recibosNomina, 'Recibos_Nomina', existente?.recibosNominaUrl),
     ])
 
+    const docsActualizados = [
+      actaNacimiento?.size ? 'Acta de Nacimiento' : null,
+      ine?.size ? 'INE' : null,
+      semanasCotizadasImss?.size ? 'Semanas Cotizadas IMSS' : null,
+      recibosNomina?.size ? '2 Últimos Recibos de Nómina' : null,
+    ].filter(Boolean) as string[]
+
     if (!existente) {
       const creada = await prisma.solicitudJubilacion.create({
         data: {
@@ -164,6 +172,24 @@ export async function guardarSolicitudJubilacion(formData: FormData) {
           estatus: 'En Revisión',
         },
       })
+
+      const folioCorto = `JUB-2026-${creada.id.slice(0, 4).toUpperCase()}`
+
+      try {
+        await enviarNotificacionAdmin({
+          nombreTrabajador: usuario?.nombreCompleto || 'Trabajador STSMQ',
+          numeroEmpleado,
+          tipoTramite: 'Jubilación (28 Años de Servicio)',
+          folio: folioCorto,
+          detalles: {
+            'Tipo de Envío': 'Nueva Solicitud',
+            'Teléfono de Contacto': telefonoContacto,
+            'Documentos Adjuntos': '4 PDFs cargados',
+          },
+        })
+      } catch (mailErr) {
+        console.error('Error no bloqueante al enviar correo de jubilación:', mailErr)
+      }
 
       revalidatePath('/dashboard')
       revalidatePath('/admin')
@@ -227,6 +253,26 @@ export async function guardarSolicitudJubilacion(formData: FormData) {
         notificacionVista: motivosPendientes.length === 0,
       },
     })
+
+    const folioCorto = `JUB-2026-${actualizada.id.slice(0, 4).toUpperCase()}`
+
+    try {
+      await enviarNotificacionAdmin({
+        nombreTrabajador: usuario?.nombreCompleto || 'Trabajador STSMQ',
+        numeroEmpleado,
+        tipoTramite: 'Jubilación (28 Años de Servicio)',
+        folio: folioCorto,
+        detalles: {
+          'Tipo de Envío': 'Actualización de Solicitud',
+          'Teléfono de Contacto': telefonoContacto,
+          'Documentos Reenviados':
+            docsActualizados.length > 0 ? docsActualizados.join(', ') : 'Solo teléfono',
+          'Estatus Actual': estatusGlobal,
+        },
+      })
+    } catch (mailErr) {
+      console.error('Error no bloqueante al enviar correo de actualización:', mailErr)
+    }
 
     revalidatePath('/dashboard')
     revalidatePath('/admin')
