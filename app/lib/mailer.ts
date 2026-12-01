@@ -10,12 +10,24 @@ const transporter = nodemailer.createTransport({
   },
 })
 
+export type TabTramite =
+  | 'jubilaciones'
+  | 'becas'
+  | 'utiles'
+  | 'nacimiento'
+  | 'matrimonio'
+  | 'materiales'
+  | 'pensiones'
+  | 'fallecimiento'
+  | 'salon'
+
 interface NotificacionTramiteParams {
   nombreTrabajador: string
   numeroEmpleado: string
   tipoTramite: string
   folio: string
   detalles: Record<string, string | number>
+  tab?: TabTramite
 }
 
 interface SugerenciaParams {
@@ -25,16 +37,82 @@ interface SugerenciaParams {
   correoTrabajador?: string
 }
 
+function obtenerBaseUrl(): string {
+  const rawUrl =
+    process.env.NEXT_PUBLIC_APP_URL ||
+    process.env.APP_URL ||
+    'https://stsmq.vercel.app'
+  return rawUrl.replace(/\/+$/, '')
+}
+
+function resolverTabTramite(tipoTramite: string, tabExplicit?: TabTramite): TabTramite | null {
+  if (tabExplicit) return tabExplicit
+
+  const normalizado = tipoTramite.toLowerCase()
+  if (normalizado.includes('jubilac')) return 'jubilaciones'
+  if (normalizado.includes('beca')) return 'becas'
+  if (normalizado.includes('util') || normalizado.includes('útil')) return 'utiles'
+  if (normalizado.includes('nacim')) return 'nacimiento'
+  if (normalizado.includes('matrim') || normalizado.includes('concubin')) return 'matrimonio'
+  if (normalizado.includes('material')) return 'materiales'
+  if (normalizado.includes('pensión') || normalizado.includes('pension')) return 'pensiones'
+  if (normalizado.includes('fallecim')) return 'fallecimiento'
+  if (normalizado.includes('salón') || normalizado.includes('salon')) return 'salon'
+
+  return null
+}
+
+function construirEnlacePortal(
+  destino: 'admin' | 'dashboard',
+  tipoTramite: string,
+  tabExplicit?: TabTramite
+): string {
+  const baseUrl = obtenerBaseUrl()
+  const tab = resolverTabTramite(tipoTramite, tabExplicit)
+  return tab ? `${baseUrl}/${destino}?tab=${tab}` : `${baseUrl}/${destino}`
+}
+
+function renderBloqueEnlaceSeguimiento({
+  url,
+  textoBoton,
+  etiquetaAyuda,
+}: {
+  url: string
+  textoBoton: string
+  etiquetaAyuda: string
+}): string {
+  return `
+    <div style="margin: 24px 0 12px; text-align: center;">
+      <a
+        href="${url}"
+        target="_blank"
+        rel="noopener noreferrer"
+        style="display: inline-block; background-color: #E07A2B; color: #ffffff; font-weight: bold; font-size: 13px; text-decoration: none; padding: 12px 22px; border-radius: 10px;"
+      >
+        ${textoBoton}
+      </a>
+    </div>
+    <p style="margin: 0 0 20px; font-size: 11px; color: #71717a; text-align: center; line-height: 1.4;">
+      ${etiquetaAyuda}<br />
+      <a href="${url}" target="_blank" rel="noopener noreferrer" style="color: #E07A2B; word-break: break-all;">
+        ${url}
+      </a>
+    </p>
+  `
+}
+
 export async function enviarNotificacionAdmin({
   nombreTrabajador,
   numeroEmpleado,
   tipoTramite,
   folio,
   detalles,
+  tab,
 }: NotificacionTramiteParams) {
   const logoUrl = 'https://stsmq.vercel.app/STSMQ Original.svg'
   const adminEmail = process.env.ADMIN_EMAIL || 'sindicato.trabajadores.muniqro@gmail.com'
   const fecha = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
+  const enlaceAdmin = construirEnlacePortal('admin', tipoTramite, tab)
 
   const filasDetalles = Object.entries(detalles)
     .map(
@@ -45,6 +123,12 @@ export async function enviarNotificacionAdmin({
         </tr>`
     )
     .join('')
+
+  const bloqueEnlaceAdmin = renderBloqueEnlaceSeguimiento({
+    url: enlaceAdmin,
+    textoBoton: 'Ir a la sección del trámite en Admin',
+    etiquetaAyuda: 'Si el botón no abre directamente, copia y pega este enlace:',
+  })
 
   const htmlBody = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 12px; padding: 24px; background-color: #ffffff;">
@@ -89,6 +173,8 @@ export async function enviarNotificacionAdmin({
         </tr>
         ${filasDetalles}
       </table>
+
+      ${bloqueEnlaceAdmin}
       
       <div style="border-top: 1px solid #eee; margin-top: 24px; padding-top: 16px; text-align: center;">
         <p style="font-size: 11px; color: #999; margin: 0;">Este es un mensaje automático generado por el Sindicato de Trabajadores al Servicio del Municipio de Querétaro.</p>
@@ -253,6 +339,7 @@ export async function enviarNotificacionEstatusTrabajador({
   detalleTramite,
   estatus,
   motivoRechazo,
+  tab,
 }: {
   correoTrabajador: string
   nombreTrabajador: string
@@ -261,6 +348,7 @@ export async function enviarNotificacionEstatusTrabajador({
   detalleTramite: string
   estatus: 'Aprobada' | 'Rechazada' | string
   motivoRechazo?: string | null
+  tab?: TabTramite
 }) {
   if (!correoTrabajador) return
 
@@ -268,6 +356,7 @@ export async function enviarNotificacionEstatusTrabajador({
   const fecha = new Date().toLocaleString('es-MX', { timeZone: 'America/Mexico_City' })
   const esAprobada = estatus === 'Aprobada'
   const estatusTitulo = esAprobada ? 'Aprobado' : 'Rechazado'
+  const enlaceTrabajador = construirEnlacePortal('dashboard', tipoTramite, tab)
 
   const colorEstatus = esAprobada ? '#047857' : '#be123c'
   const fondoEstatus = esAprobada ? '#ecfdf5' : '#fff1f2'
@@ -282,6 +371,14 @@ export async function enviarNotificacionEstatusTrabajador({
         </div>
       `
       : ''
+
+  const bloqueEnlaceTrabajador = renderBloqueEnlaceSeguimiento({
+    url: enlaceTrabajador,
+    textoBoton: esAprobada
+      ? 'Ver trámite en mi Portal'
+      : 'Ir a corregir trámite en mi Portal',
+    etiquetaAyuda: 'Enlace directo a tu sección en el Portal del Trabajador:',
+  })
 
   const htmlBody = `
     <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto; border: 1px solid #e0e0e0; border-radius: 12px; padding: 24px; background-color: #ffffff;">
@@ -341,6 +438,8 @@ export async function enviarNotificacionEstatusTrabajador({
             : 'Si deseas volver a ingresar tu trámite corrigiendo las observaciones señaladas, puedes hacerlo desde tu panel en el portal del trabajador.'
         }
       </p>
+
+      ${bloqueEnlaceTrabajador}
 
       <div style="border-top: 1px solid #eee; margin-top: 24px; padding-top: 16px; text-align: center;">
         <p style="font-size: 11px; color: #999; margin: 0;">Este es un mensaje automático generado por el Portal del Trabajador Sindicalizado, por favor no respondas a este correo.</p>

@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
 import { Pool } from 'pg'
@@ -10,12 +11,20 @@ const pool = new Pool({ connectionString })
 const adapter = new PrismaPg(pool)
 const prisma = new PrismaClient({ adapter })
 
-export default async function AdminPage() {
+interface AdminPageProps {
+  searchParams: Promise<{ tab?: string }>
+}
+
+export default async function AdminPage({ searchParams }: AdminPageProps) {
   const cookieStore = await cookies()
   const numEmpleado = cookieStore.get('usuario_num')?.value
+  const resolvedSearchParams = await searchParams
 
   if (!numEmpleado) {
-    redirect('/login')
+    const destinoAdmin = resolvedSearchParams?.tab
+      ? `/admin?tab=${encodeURIComponent(resolvedSearchParams.tab)}`
+      : '/admin'
+    redirect(`/login?callbackUrl=${encodeURIComponent(destinoAdmin)}`)
   }
 
   // Verificar usuario y rol directamente desde la base de datos
@@ -23,7 +32,9 @@ export default async function AdminPage() {
     where: { numeroEmpleado: numEmpleado },
   })
 
-  if (!usuario || usuario.rol !== 'admin') {
+  const esAdmin = usuario?.rol?.toLowerCase() === 'admin'
+
+  if (!usuario || !esAdmin) {
     redirect('/dashboard')
   }
 
@@ -100,14 +111,16 @@ export default async function AdminPage() {
   }
 
   return (
-    <AdminDashboardClient
-      initialBecas={becas}
-      initialMateriales={materiales}
-      initialNacimientos={nacimientos}
-      initialMatrimonios={matrimonios}
-      initialUtiles={utiles}
-      initialJubilaciones={jubilaciones}
-      adminNombre={usuario.nombreCompleto}
-    />
+    <Suspense fallback={null}>
+      <AdminDashboardClient
+        initialBecas={becas}
+        initialMateriales={materiales}
+        initialNacimientos={nacimientos}
+        initialMatrimonios={matrimonios}
+        initialUtiles={utiles}
+        initialJubilaciones={jubilaciones}
+        adminNombre={usuario.nombreCompleto}
+      />
+    </Suspense>
   )
 }

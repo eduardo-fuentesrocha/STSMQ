@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useEffect, useState, useTransition } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   GraduationCap, 
   Building2, 
@@ -74,6 +75,25 @@ type TipoTramiteNotificacion =
   | 'utiles'
   | 'jubilaciones';
 
+const TABS_DASHBOARD_VALIDAS = [
+  'jubilaciones',
+  'pensiones',
+  'fallecimiento',
+  'becas',
+  'utiles',
+  'nacimiento',
+  'matrimonio',
+  'salon',
+  'materiales',
+  'sugerencias',
+] as const;
+
+type TabDashboardId = (typeof TABS_DASHBOARD_VALIDAS)[number];
+
+function esTabValida(valor: string | null): valor is TabDashboardId {
+  return Boolean(valor && (TABS_DASHBOARD_VALIDAS as readonly string[]).includes(valor));
+}
+
 const UNA_SEMANA_MS = 7 * 24 * 60 * 60 * 1000;
 
 function esDentroDeUnaSemana(fechaGestion?: string | null, fechaFallback?: string): boolean {
@@ -101,7 +121,13 @@ export default function DashboardClient({
   initialJubilaciones?: (SolicitudJubilacionItem & SolicitudBaseNotificacion)[];
   usuario: UsuarioInfo;
 }) {
-  const [tabActiva, setTabActiva] = useState<string | null>(null);
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const tabParam = searchParams.get('tab');
+
+  const [tabActiva, setTabActiva] = useState<string | null>(() =>
+    esTabValida(tabParam) ? tabParam : null
+  );
   const [mostrarFamiliares, setMostrarFamiliares] = useState<boolean>(false);
   const [familiares] = useState<FamiliarInfo[]>(usuario.familiares || []);
   const [avisosDescartados, setAvisosDescartados] = useState<string[]>([]);
@@ -112,8 +138,23 @@ export default function DashboardClient({
     numeroEmpleado: usuario.numeroEmpleado,
   };
 
+  useEffect(() => {
+    if (esTabValida(tabParam)) {
+      setTabActiva(tabParam);
+      setTimeout(() => {
+        const el = document.getElementById('contenido-tramite');
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 80);
+    }
+  }, [tabParam]);
+
   const handleSeleccionarTab = (id: string) => {
     setTabActiva(id);
+    if (esTabValida(id)) {
+      router.replace(`/dashboard?tab=${id}`, { scroll: false });
+    }
     setTimeout(() => {
       const el = document.getElementById('contenido-tramite');
       if (el) {

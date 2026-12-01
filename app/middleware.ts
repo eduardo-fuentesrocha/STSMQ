@@ -7,16 +7,19 @@ export function middleware(request: NextRequest) {
   const usuarioNum = request.cookies.get('usuario_num')?.value;
   const usuarioRol = request.cookies.get('usuario_rol')?.value;
 
-  const esRutaProtegida = 
-    path.startsWith('/dashboard') || 
-    path.startsWith('/credencial') || 
+  const esRutaProtegida =
+    path.startsWith('/dashboard') ||
+    path.startsWith('/credencial') ||
     path.startsWith('/admin');
-    
+
   const esRutaAdmin = path.startsWith('/admin');
 
-  // 🔑 Forzamos la URL incluyendo el parámetro directamente en el string
   if (esRutaProtegida && !usuarioNum) {
-    const urlLogin = new URL(`/login?callbackUrl=${encodeURIComponent(path)}`, request.url);
+    const destinoCompleto = `${path}${request.nextUrl.search}`;
+    const urlLogin = new URL(
+      `/login?callbackUrl=${encodeURIComponent(destinoCompleto)}`,
+      request.url
+    );
     return NextResponse.redirect(urlLogin);
   }
 
@@ -33,6 +36,6 @@ export const config = {
     '/dashboard/:path*',
     '/credencial',
     '/credencial/:path*',
-    '/admin/:path*'
+    '/admin/:path*',
   ],
 };

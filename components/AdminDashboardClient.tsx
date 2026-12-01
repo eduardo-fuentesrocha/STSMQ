@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { 
   CheckCircle2, 
   XCircle, 
@@ -119,6 +120,22 @@ type TipoTramiteAdmin =
   | 'materiales'
   | 'jubilaciones';
 
+const TABS_VALIDAS: TipoTramiteAdmin[] = [
+  'becas',
+  'utiles',
+  'nacimiento',
+  'matrimonio',
+  'materiales',
+  'jubilaciones',
+];
+
+function parsearTabAdmin(valor: string | null): TipoTramiteAdmin {
+  if (valor && TABS_VALIDAS.includes(valor as TipoTramiteAdmin)) {
+    return valor as TipoTramiteAdmin;
+  }
+  return 'becas';
+}
+
 export default function AdminDashboardClient({ 
   initialBecas,
   initialUtiles = [],
@@ -136,7 +153,13 @@ export default function AdminDashboardClient({
   initialJubilaciones?: SolicitudJubilacionAdmin[];
   adminNombre: string;
 }) {
-  const [tabActiva, setTabActiva] = useState<TipoTramiteAdmin>('becas');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const tabParam = searchParams.get('tab');
+
+  const [tabActiva, setTabActiva] = useState<TipoTramiteAdmin>(() =>
+    parsearTabAdmin(tabParam)
+  );
   const [becas, setBecas] = useState<SolicitudBecaAdmin[]>(initialBecas);
   const [utiles, setUtiles] = useState<SolicitudUtilesAdmin[]>(initialUtiles);
   const [nacimientos, setNacimientos] = useState<SolicitudNacimientoAdmin[]>(initialNacimientos);
@@ -144,6 +167,16 @@ export default function AdminDashboardClient({
   const [materiales, setMateriales] = useState<SolicitudMaterialAdmin[]>(initialMateriales);
   const [jubilaciones, setJubilaciones] = useState<SolicitudJubilacionAdmin[]>(initialJubilaciones);
   const [cargandoArchivoId, setCargandoArchivoId] = useState<string | null>(null);
+
+  useEffect(() => {
+    const siguienteTab = parsearTabAdmin(tabParam);
+    setTabActiva((actual) => (actual === siguienteTab ? actual : siguienteTab));
+  }, [tabParam]);
+
+  const seleccionarTab = (nuevaTab: TipoTramiteAdmin) => {
+    setTabActiva(nuevaTab);
+    router.replace(`/admin?tab=${nuevaTab}`, { scroll: false });
+  };
 
   // Estados para el Modal de Rechazo (trámite general o documento individual de jubilación)
   const [modalRechazo, setModalRechazo] = useState<{
@@ -354,42 +387,42 @@ export default function AdminDashboardClient({
   return (
     <div className="min-h-screen bg-white text-zinc-800 p-6 space-y-8 max-w-7xl mx-auto">
       {/* Header Admin */}
-<div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
-  <div>
-    <span className="text-xs font-bold text-[#E07A2B] uppercase tracking-wider">
-      Panel de Control Sindical
-    </span>
-    <h1 className="text-2xl font-black text-zinc-900">
-      Administración de Solicitudes
-    </h1>
-    <p className="text-xs text-zinc-500 font-medium">
-      Sesión de Administrador: {adminNombre}
-    </p>
-  </div>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
+        <div>
+          <span className="text-xs font-bold text-[#E07A2B] uppercase tracking-wider">
+            Panel de Control Sindical
+          </span>
+          <h1 className="text-2xl font-black text-zinc-900">
+            Administración de Solicitudes
+          </h1>
+          <p className="text-xs text-zinc-500 font-medium">
+            Sesión de Administrador: {adminNombre}
+          </p>
+        </div>
 
-  <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
-    <Link
-      href="/admin/credenciales"
-      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200 transition-all shadow-sm"
-    >
-      <CreditCard className="h-4 w-4 text-[#E07A2B] shrink-0" />
-      <span>Consulta de Credenciales</span>
-    </Link>
+        <div className="flex flex-wrap items-center gap-2.5 self-start sm:self-auto">
+          <Link
+            href="/admin/credenciales"
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200 transition-all shadow-sm"
+          >
+            <CreditCard className="h-4 w-4 text-[#E07A2B] shrink-0" />
+            <span>Consulta de Credenciales</span>
+          </Link>
 
-    <Link
-      href="/admin/procedimientos"
-      className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200 transition-all shadow-sm"
-    >
-      <FileText className="h-4 w-4 text-[#E07A2B] shrink-0" />
-      <span>Procedimientos Internos</span>
-    </Link>
-  </div>
-</div>
+          <Link
+            href="/admin/procedimientos"
+            className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold bg-zinc-100 text-zinc-700 hover:bg-zinc-200 border border-zinc-200 transition-all shadow-sm"
+          >
+            <FileText className="h-4 w-4 text-[#E07A2B] shrink-0" />
+            <span>Procedimientos Internos</span>
+          </Link>
+        </div>
+      </div>
 
       {/* Pestañas de Navegación Admin */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 border-b border-zinc-200 pb-4">
         <button
-          onClick={() => setTabActiva('jubilaciones')}
+          onClick={() => seleccionarTab('jubilaciones')}
           className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-sm ${
             tabActiva === 'jubilaciones'
               ? 'bg-[#E07A2B] text-white shadow-md shadow-[#E07A2B]/20'
@@ -401,7 +434,7 @@ export default function AdminDashboardClient({
         </button>
 
         <button
-          onClick={() => setTabActiva('becas')}
+          onClick={() => seleccionarTab('becas')}
           className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-sm ${
             tabActiva === 'becas'
               ? 'bg-[#E07A2B] text-white shadow-md shadow-[#E07A2B]/20'
@@ -413,7 +446,7 @@ export default function AdminDashboardClient({
         </button>
 
         <button
-          onClick={() => setTabActiva('utiles')}
+          onClick={() => seleccionarTab('utiles')}
           className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-sm ${
             tabActiva === 'utiles'
               ? 'bg-[#E07A2B] text-white shadow-md shadow-[#E07A2B]/20'
@@ -425,7 +458,7 @@ export default function AdminDashboardClient({
         </button>
 
         <button
-          onClick={() => setTabActiva('nacimiento')}
+          onClick={() => seleccionarTab('nacimiento')}
           className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-sm ${
             tabActiva === 'nacimiento'
               ? 'bg-[#E07A2B] text-white shadow-md shadow-[#E07A2B]/20'
@@ -437,7 +470,7 @@ export default function AdminDashboardClient({
         </button>
 
         <button
-          onClick={() => setTabActiva('matrimonio')}
+          onClick={() => seleccionarTab('matrimonio')}
           className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-sm ${
             tabActiva === 'matrimonio'
               ? 'bg-[#E07A2B] text-white shadow-md shadow-[#E07A2B]/20'
@@ -449,7 +482,7 @@ export default function AdminDashboardClient({
         </button>
 
         <button
-          onClick={() => setTabActiva('materiales')}
+          onClick={() => seleccionarTab('materiales')}
           className={`flex items-center justify-center gap-2 px-4 py-3 rounded-2xl text-xs font-bold transition-all cursor-pointer shadow-sm ${
             tabActiva === 'materiales'
               ? 'bg-[#E07A2B] text-white shadow-md shadow-[#E07A2B]/20'

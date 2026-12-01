@@ -5,6 +5,16 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { User, Lock, Loader2, LogIn, Search, CheckCircle2, ShieldCheck, Mail, ArrowLeft, KeyRound } from 'lucide-react';
 import { iniciarSesion, registrarUsuario, buscarEmpleadoParaRegistro, validarCorreoRecuperacion, actualizarPasswordAction } from '@/app/actions/auth';
 
+function resolverDestinoSeguro(
+  candidato: string | null | undefined,
+  fallback: string
+): string {
+  if (!candidato || typeof candidato !== 'string') return fallback;
+  const limpio = candidato.trim();
+  if (!limpio.startsWith('/') || limpio.startsWith('//')) return fallback;
+  return limpio;
+}
+
 export default function LoginClient() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -128,15 +138,21 @@ export default function LoginClient() {
       });
     } else {
       startTransition(async () => {
-        if (callbackUrl) {
-          formData.append('redirectTo', callbackUrl);
+        const callbackSeguro = resolverDestinoSeguro(callbackUrl, '');
+        if (callbackSeguro) {
+          formData.set('redirectTo', callbackSeguro);
         }
 
         const res = await iniciarSesion(formData);
         
         if (res.success && res.usuario) {
-          const destino = res.redirectTo || callbackUrl || ((res.usuario.rol === 'admin' || res.usuario.rol === 'ADMIN') ? '/admin' : '/dashboard');
-          router.push(destino);
+          const destinoPorRol =
+            res.usuario.rol === 'admin' || res.usuario.rol === 'ADMIN'
+              ? '/admin'
+              : '/dashboard';
+          const destino = callbackSeguro || resolverDestinoSeguro(res.redirectTo, destinoPorRol);
+          router.replace(destino);
+          router.refresh();
         } else {
           setError(res.error || 'Credenciales inválidas.');
         }

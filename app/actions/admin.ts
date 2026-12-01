@@ -5,7 +5,7 @@ import { PrismaPg } from '@prisma/adapter-pg'
 import { Pool } from 'pg'
 import { revalidatePath } from 'next/cache'
 import { obtenerUsuarioActual } from '@/app/actions/auth'
-import { enviarNotificacionEstatusTrabajador } from '../lib/mailer' // <-- Ajusta a '@/lib/mail' si tu archivo se llama mail.ts
+import { enviarNotificacionEstatusTrabajador, type TabTramite } from '../lib/mailer' // <-- Ajusta a '@/lib/mail' si tu archivo se llama mail.ts
 
 const connectionString = process.env.DATABASE_URL
 const pool = new Pool({ connectionString })
@@ -54,6 +54,7 @@ async function notificarEmpleadoPorCorreo({
   detalleTramite,
   estatus,
   motivoRechazo,
+  tab,
 }: {
   numeroEmpleado: string
   tipoTramite: string
@@ -61,6 +62,7 @@ async function notificarEmpleadoPorCorreo({
   detalleTramite: string
   estatus: string
   motivoRechazo?: string | null
+  tab?: TabTramite
 }) {
   if (estatus !== 'Aprobada' && estatus !== 'Rechazada') return
 
@@ -82,6 +84,7 @@ async function notificarEmpleadoPorCorreo({
     detalleTramite,
     estatus,
     motivoRechazo,
+    tab,
   })
 }
 
@@ -108,6 +111,7 @@ export async function actualizarEstatusSolicitud(
       detalleTramite: `Hijo(a): ${solicitud.nombreHijo} (${solicitud.nivelEducativo})`,
       estatus: nuevoEstatus,
       motivoRechazo: datosAuditoria.motivoRechazo,
+      tab: 'becas',
     })
 
     revalidatePath('/admin')
@@ -142,6 +146,7 @@ export async function actualizarEstatusMateriales(
       detalleTramite: `Inmueble: ${material.domicilioInmueble}`,
       estatus: nuevoEstatus,
       motivoRechazo: datosAuditoria.motivoRechazo,
+      tab: 'materiales',
     })
 
     revalidatePath('/admin')
@@ -201,6 +206,7 @@ export async function actualizarEstatusNacimiento(
       detalleTramite: `Hijo(a): ${solicitud.nombreHijo}`,
       estatus: nuevoEstatus,
       motivoRechazo: datosAuditoria.motivoRechazo,
+      tab: 'nacimiento',
     })
 
     revalidatePath('/admin')
@@ -260,6 +266,7 @@ export async function actualizarEstatusMatrimonio(
       detalleTramite: `Cónyuge: ${solicitud.nombreConyuge}`,
       estatus: nuevoEstatus,
       motivoRechazo: datosAuditoria.motivoRechazo,
+      tab: 'matrimonio',
     })
 
     revalidatePath('/admin')
@@ -294,6 +301,7 @@ export async function actualizarEstatusUtiles(
       detalleTramite: `Hijo(a): ${utiles.nombreHijo} (${utiles.nivelEducativo})`,
       estatus: nuevoEstatus,
       motivoRechazo: datosAuditoria.motivoRechazo,
+      tab: 'utiles',
     })
 
     revalidatePath('/admin')
@@ -394,6 +402,7 @@ export async function actualizarEstatusDocumentoJubilacion(
             : 'Los 4 documentos digitales fueron aprobados. Acude al Sindicato con tus 2 fotografías tamaño pasaporte (cuadradas, blanco y negro) y tu INE original.',
         estatus: nuevoEstatus === 'Rechazada' ? 'Rechazada' : 'Aprobada',
         motivoRechazo: motivoLimpio,
+        tab: 'jubilaciones',
       })
     }
 
