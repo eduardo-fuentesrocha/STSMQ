@@ -41,7 +41,7 @@ export default async function LoginPage({ searchParams }: LoginPageProps) {
         </div>
       }
     >
-      <LoginClient callbackUrl={callbackUrl} />
+      <LoginClient/>
     </Suspense>
   );
 }
