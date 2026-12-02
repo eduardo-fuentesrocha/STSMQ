@@ -97,7 +97,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const templatePath = path.join(process.cwd(), 'templates', 'Anexo 4 Solicitud de Jubilación del Trabajador.docx');
+    const templatePath = path.join(process.cwd(), 'templates', 'anexo-4-jubilacion.docx');
     const content = fs.readFileSync(templatePath, 'binary');
 
     const zip = new PizZip(content);

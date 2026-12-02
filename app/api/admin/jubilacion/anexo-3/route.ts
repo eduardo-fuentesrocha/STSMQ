@@ -98,7 +98,7 @@ export async function GET(request: NextRequest) {
       )
     }
 
-    const templatePath = path.join(process.cwd(), 'templates', 'Anexo 3 Solicitud de Inicio de Trámite de Jubilación.docx')
+    const templatePath = path.join(process.cwd(), 'templates', 'anexo-3-jubilacion.docx')
     const content = fs.readFileSync(templatePath, 'binary')
 
     const zip = new PizZip(content)
