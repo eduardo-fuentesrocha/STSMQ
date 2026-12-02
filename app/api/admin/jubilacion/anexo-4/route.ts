@@ -123,7 +123,7 @@ export async function GET(request: NextRequest) {
       compression: 'DEFLATE',
     });
 
-    const nombreArchivo = `Anexo_3_Jubilacion_{trabajador.numeroEmpleado}.docx`;
+    const nombreArchivo = `Anexo_4_Jubilacion_${trabajador.numeroEmpleado}.docx`;
 
     return new NextResponse(new Uint8Array(buffer), {
       status: 200,
