@@ -94,7 +94,7 @@ export default function Footer() {
             <Link href="/aviso-de-privacidad" className="hover:text-zinc-300 transition-colors">
               Aviso de Privacidad
             </Link>
-            <Link href="/terminos-de-uso" className="hover:text-zinc-300 transition-colors">
+            <Link href="/terminos-y-condiciones" className="hover:text-zinc-300 transition-colors">
               Términos y Condiciones
             </Link>
           </div>
