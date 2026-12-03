@@ -1,11 +1,4 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
-
-export const metadata: Metadata = {
-  title: 'Aviso de Privacidad | STSMQ',
-  description:
-    'Aviso de Privacidad para el tratamiento de datos personales en la plataforma del Sindicato de Trabajadores al Servicio del Municipio de Querétaro.',
-}
 
 export default function AvisoDePrivacidadPage() {
   const fechaActualizacion = '3 de diciembre de 2026'

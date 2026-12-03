@@ -1,11 +1,4 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
-
-export const metadata: Metadata = {
-  title: 'Términos y Condiciones | STSMQ',
-  description:
-    'Términos y Condiciones de uso de la plataforma digital administrativa y de gestión del Sindicato de Trabajadores al Servicio del Municipio de Querétaro.',
-}
 
 export default function TerminosYCondicionesPage() {
   const fechaActualizacion = '3 de diciembre de 2026'
