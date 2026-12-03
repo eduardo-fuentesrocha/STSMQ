@@ -177,7 +177,7 @@ export default function TerminosYCondicionesPage() {
               la interpretación y cumplimiento de estas disposiciones serán aplicables las leyes
               vigentes en los Estados Unidos Mexicanos, sometiéndose a la jurisdicción de los
               tribunales competentes en la ciudad de{' '}
-              <strong className="font-medium text-zinc-800">Querétaro, Qro.</strong>.
+              <strong className="font-medium text-zinc-800">Querétaro, Qro</strong>.
             </p>
           </section>
         </article>
