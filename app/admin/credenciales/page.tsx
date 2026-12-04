@@ -55,7 +55,7 @@ export default async function AdminCredencialesPage({
   <div>
     <span className="text-xs font-bold text-[#E07A2B] uppercase tracking-wider flex items-center gap-1.5">
       <CreditCard className="h-3.5 w-3.5" />
-      <span>Panel de Control Sindical</span>
+      <span>Sistema de Administración Sindical</span>
     </span>
     <h1 className="text-2xl font-black text-zinc-900">
       Consulta de Credenciales

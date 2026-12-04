@@ -19,6 +19,8 @@ import {
   Calendar,
   FileText
 } from 'lucide-react';
+import Prestaciones from '@/components/Prestaciones';
+import Servicios from '@/components/Servicios';
 
 // ==========================================
 // TIPOS Y DATOS DE EVENTOS
@@ -150,6 +152,8 @@ export default function BeneficiosPage() {
 
   return (
     <div className="min-h-screen bg-white">
+      <Prestaciones />
+      <Servicios />
       
       {/* SECCIÓN 1: EVENTOS Y FESTEJOS */}
       <section id="eventos" className="bg-white text-zinc-900 py-16 px-6 sm:px-12 lg:px-16">

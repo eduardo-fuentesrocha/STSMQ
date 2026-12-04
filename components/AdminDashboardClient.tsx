@@ -390,7 +390,7 @@ export default function AdminDashboardClient({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-zinc-200 pb-4">
         <div>
           <span className="text-xs font-bold text-[#E07A2B] uppercase tracking-wider">
-            Panel de Control Sindical
+            Sistema de Administración Sindical
           </span>
           <h1 className="text-2xl font-black text-zinc-900">
             Administración de Solicitudes
