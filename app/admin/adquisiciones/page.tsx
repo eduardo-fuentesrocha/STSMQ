@@ -19,5 +19,5 @@ export default async function AdminAdquisicionesPage() {
     redirect('/dashboard')
   }
 
-  return <FinanzasAdminView />
+  return <AdquisicionesAdminView />
 }
